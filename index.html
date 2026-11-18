@@ -673,6 +673,48 @@
     margin-bottom: 20px;
   }
 
+  /* 제목 옆 펼쳐보기 / 접기 버튼 */
+  .story__titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .story__titlebar .story__title { margin-bottom: 0; }
+  .story__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 30px;
+    padding: 0 10px 0 12px;
+    border: 1px solid #d8cfc8;
+    border-radius: 999px;
+    background: #fff;
+    color: #8a766a;
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .story__toggle svg {
+    width: 16px; height: 16px;
+    fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+    transition: transform .3s ease;
+  }
+  .story:not(.is-folded) .story__toggle svg { transform: rotate(180deg); }
+
+  /* 접힌 상태: 제목과 문구만 보이고, 연도 탭·타임라인은 숨김 */
+  .story.is-folded #storyTabs,
+  .story.is-folded #storyPanels { display: none; }
+  .story.is-folded .story__sub { margin-bottom: 0; }
+  .story.is-folded .story__head {
+    position: static;
+    margin-bottom: 0;
+    box-shadow: none;
+  }
+
   /* 연도 탭 */
   .tabs {
     display: flex;
@@ -996,6 +1038,54 @@
   .acc__num { font-weight: 700; letter-spacing: .02em; }
 
   /* =========================================
+     예식 일시 (달력 + D-day)
+     ========================================= */
+  .wdate { width: 100%; }
+  .wdate__title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--story-title);
+    letter-spacing: .05em;
+    margin-bottom: 18px;
+  }
+  .wdate__when { font-size: 16px; font-weight: 700; color: #555; margin-bottom: 6px; }
+  .wdate__where { font-size: 14px; color: #888; margin-bottom: 26px; }
+  .cal {
+    max-width: 300px;
+    margin: 0 auto;
+    padding: 18px 14px 14px;
+    border-top: 1px solid #e3dcd7;
+    border-bottom: 1px solid #e3dcd7;
+  }
+  .cal__month {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    letter-spacing: .2em;
+    color: #6b5a50;
+    margin-bottom: 12px;
+  }
+  .cal__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    row-gap: 6px;
+    font-size: 14px;
+    color: #666;
+  }
+  .cal__grid span { height: 34px; display: flex; align-items: center; justify-content: center; }
+  .cal__grid .is-head { font-size: 12px; color: #aaa; height: 26px; }
+  .cal__grid .is-sun { color: #c0533f; }
+  .cal__grid .is-sat { color: #5a78a8; }
+  .cal__grid .is-day {
+    width: 34px; margin: 0 auto;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+  }
+  .dday { margin-top: 20px; font-size: 14px; color: #777; }
+  .dday b { color: var(--accent); font-size: 17px; }
+
+  /* =========================================
      참석 여부 · 방명록 (입력 버튼 영역)
      ========================================= */
   .ask { width: 100%; }
@@ -1279,13 +1369,13 @@
   <!-- ===== 본문 ===== -->
   <div class="app">
     <main class="main" id="main">
-      <!-- 1단: 메인 사진 (img/01_01.png) -->
+      <!-- ① 메인 사진 (img/01_01.png) -->
       <section class="sec sec--main" id="sec1">
         <div class="main-photo">
           <img src="img/01_01.png" alt="" onerror="imgFallback(this)">
         </div>
       </section>
-      <!-- 2단: 인사말 -->
+      <!-- ② 인사말 -->
       <section class="sec" id="sec2">
         <div class="greeting">
           <p class="greeting__text reveal">
@@ -1309,26 +1399,18 @@
           </div>
         </div>
       </section>
-      <!-- 3단: 웨딩 컨셉 사진 4개 (사진은 script의 CONCEPTS 에서 수정) -->
-      <section class="sec sec--gallery" id="sec3">
-        <div class="concepts">
-          <h2 class="gallery__title reveal">웨딩 사진첩</h2>
-          <div id="concepts"></div>
+      <!-- ③ 예식 일시 (달력 + D-day) -->
+      <section class="sec" id="secDate">
+        <div class="wdate">
+          <h2 class="wdate__title reveal">예식 일시</h2>
+          <p class="wdate__when reveal">2027년 3월 20일 토요일 오후 1시</p>
+          <p class="wdate__where reveal">W스퀘어웨딩홀 3층</p>
+          <div class="cal reveal" id="weddingCal"></div>
+          <p class="dday reveal" id="weddingDday"></p>
         </div>
       </section>
-      <!-- 4단: 우리의 이야기 (타임라인)
-           내용과 사진은 아래 script의 STORY 에서 수정합니다 -->
-      <section class="sec" id="sec4">
-        <div class="story" id="story">
-          <div class="story__head" id="storyHead">
-            <h2 class="story__title reveal">우리의 이야기</h2>
-            <p class="story__sub reveal">우리가 만나, 함께 걸어온 시간들.</p>
-            <div class="tabs reveal" id="storyTabs"></div>
-          </div>
-          <div id="storyPanels"></div>
-        </div>
-      </section>
-      <!-- 5단: 장소 / 오시는 길 -->
+
+      <!-- ④ 장소 / 오시는 길 -->
       <section class="sec" id="sec5">
         <div class="place">
           <h2 class="place__heading reveal">장소</h2>
@@ -1405,48 +1487,7 @@
           </div>
         </div>
       </section>
-      <!-- 참석 여부 전달 -->
-      <section class="sec" id="secRsvp">
-        <div class="ask">
-          <h2 class="ask__title reveal">참석 의사 전달</h2>
-          <p class="ask__text reveal">
-            축하의 마음으로 참석해 주시는 분들을<br>
-            정성껏 맞이할 수 있도록<br>
-            참석 여부를 알려주시면 감사하겠습니다.
-          </p>
-          <button type="button" class="ask__btn reveal" data-form="rsvpModal">참석 여부 전달하기</button>
-        </div>
-      </section>
-
-      <!-- 6단: 마음 전하기 (계좌 정보는 script의 ACCOUNTS 에서 수정) -->
-      <section class="sec" id="sec6">
-        <div class="gift">
-          <h2 class="gift__title reveal">마음 전하기</h2>
-          <div class="gift__cols reveal">
-            <div>
-              <p class="gift__who">신랑 <b>최성호</b> 측</p>
-              <button type="button" class="gift__btn" data-account="groom">마음 전하실 곳</button>
-            </div>
-            <div>
-              <p class="gift__who">신부 <b>김량균</b> 측</p>
-              <button type="button" class="gift__btn" data-account="bride">마음 전하실 곳</button>
-            </div>
-          </div>
-        </div>
-      </section>
-      <!-- 방명록 -->
-      <section class="sec" id="secGuestbook">
-        <div class="ask">
-          <h2 class="ask__title reveal">방명록</h2>
-          <p class="ask__text reveal">
-            두 사람에게 따뜻한<br>
-            축하의 한마디를 남겨주세요.
-          </p>
-          <button type="button" class="ask__btn reveal" data-form="gbModal">방명록 작성하기</button>
-        </div>
-      </section>
-
-      <!-- 7단: 청첩장 공유하기 -->
+      <!-- ⑤ 청첩장 공유하기 -->
       <section class="sec" id="sec7">
         <div class="share">
           <h2 class="share__title reveal">청첩장 공유하기</h2>
@@ -1464,6 +1505,72 @@
               URL 복사
             </button>
           </div>
+        </div>
+      </section>
+      <!-- ⑥ 참석 여부 전달 -->
+      <section class="sec" id="secRsvp">
+        <div class="ask">
+          <h2 class="ask__title reveal">참석 의사 전달</h2>
+          <p class="ask__text reveal">
+            축하의 마음으로 참석해 주시는 분들을<br>
+            정성껏 맞이할 수 있도록<br>
+            참석 여부를 알려주시면 감사하겠습니다.
+          </p>
+          <button type="button" class="ask__btn reveal" data-form="rsvpModal">참석 여부 전달하기</button>
+        </div>
+      </section>
+
+      <!-- ⑦ 마음 전하기 (계좌 정보는 script의 ACCOUNTS 에서 수정) -->
+      <section class="sec" id="sec6">
+        <div class="gift">
+          <h2 class="gift__title reveal">마음 전하기</h2>
+          <div class="gift__cols reveal">
+            <div>
+              <p class="gift__who">신랑 <b>최성호</b> 측</p>
+              <button type="button" class="gift__btn" data-account="groom">마음 전하실 곳</button>
+            </div>
+            <div>
+              <p class="gift__who">신부 <b>김량균</b> 측</p>
+              <button type="button" class="gift__btn" data-account="bride">마음 전하실 곳</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- ⑧ 방명록 -->
+      <section class="sec" id="secGuestbook">
+        <div class="ask">
+          <h2 class="ask__title reveal">방명록</h2>
+          <p class="ask__text reveal">
+            두 사람에게 따뜻한<br>
+            축하의 한마디를 남겨주세요.
+          </p>
+          <button type="button" class="ask__btn reveal" data-form="gbModal">방명록 작성하기</button>
+        </div>
+      </section>
+
+      <!-- ⑨ 웨딩 사진첩: 컨셉 사진 4개 (사진은 script의 CONCEPTS 에서 수정) -->
+      <section class="sec sec--gallery" id="sec3">
+        <div class="concepts">
+          <h2 class="gallery__title reveal">웨딩 사진첩</h2>
+          <div id="concepts"></div>
+        </div>
+      </section>
+      <!-- ⑩ 우리의 이야기 (타임라인)
+           내용과 사진은 아래 script의 STORY 에서 수정합니다 -->
+      <section class="sec" id="sec4">
+        <div class="story is-folded" id="story">
+          <div class="story__head" id="storyHead">
+            <div class="story__titlebar reveal">
+              <h2 class="story__title">우리의 이야기</h2>
+              <button type="button" class="story__toggle" id="storyToggle" aria-expanded="false" aria-controls="storyPanels">
+                <span class="story__toggle-text">펼쳐보기</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+            </div>
+            <p class="story__sub reveal">우리가 만나, 함께 걸어온 시간들.</p>
+            <div class="tabs reveal" id="storyTabs"></div>
+          </div>
+          <div id="storyPanels"></div>
         </div>
       </section>
     </main>
@@ -1963,10 +2070,28 @@
     });
   })();
 
-  // ===== 4단 상단 고정 헤더: 고정 상태 표시 / 5단이 절반 이상 보이면 숨김 =====
+  // ===== 우리의 이야기: 펼쳐보기 / 접기 =====
+  (function storyToggle() {
+    const story = document.getElementById('story');
+    const btn = document.getElementById('storyToggle');
+    const label = btn.querySelector('.story__toggle-text');
+    btn.addEventListener('click', () => {
+      const open = story.classList.contains('is-folded');
+      story.classList.toggle('is-folded', !open);
+      btn.setAttribute('aria-expanded', open);
+      label.textContent = open ? '접기' : '펼쳐보기';
+      if (!open) {
+        // 접으면 '우리의 이야기' 제목이 보이는 위치로 돌아옴
+        const top = story.getBoundingClientRect().top + window.scrollY - 16;
+        if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
+      }
+    });
+  })();
+
+  // ===== 우리의 이야기 상단 고정 헤더: 고정 상태 표시 / 다음 영역이 절반 이상 보이면 숨김 =====
   (function stickyStoryHead() {
     const head = document.getElementById('storyHead');
-    const next = document.getElementById('sec5');
+    const next = document.getElementById('sec4').nextElementSibling;   // 맨 마지막 영역이면 없음
     let ticking = false;
 
     function update() {
@@ -1975,7 +2100,8 @@
       // 고정된 상태인지 (그림자 표시용)
       head.classList.toggle('is-stuck', head.getBoundingClientRect().top <= 0.5);
 
-      // 5단이 화면에 보이는 높이가 (5단 높이와 화면 높이 중 작은 값)의 절반 이상이면 숨김
+      // 다음 영역이 화면에 절반 이상 보이면 숨김 (다음 영역이 없으면 계속 고정)
+      if (!next) return;
       const r = next.getBoundingClientRect();
       const visible = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
       const half = Math.min(r.height, vh) / 2;
@@ -2118,6 +2244,32 @@
     if (!btn) return;
     copyText(btn.dataset.copy, btn.dataset.msg);
   });
+
+  // ===== 예식 일시: 달력 + D-day =====
+  (function weddingDate() {
+    const Y = 2027, M = 3, D = 20;                       // 예식일
+    const first = new Date(Y, M - 1, 1).getDay();        // 1일의 요일 (0=일)
+    const last = new Date(Y, M, 0).getDate();            // 그 달의 마지막 날
+    const heads = ['일', '월', '화', '수', '목', '금', '토'];
+    let html = heads.map((h, i) => `<span class="is-head${i === 0 ? ' is-sun' : i === 6 ? ' is-sat' : ''}">${h}</span>`).join('');
+    for (let i = 0; i < first; i++) html += '<span></span>';
+    for (let d = 1; d <= last; d++) {
+      const w = (first + d - 1) % 7;
+      const cls = d === D ? 'is-day' : w === 0 ? 'is-sun' : w === 6 ? 'is-sat' : '';
+      html += `<span class="${cls}">${d}</span>`;
+    }
+    document.getElementById('weddingCal').innerHTML =
+      `<p class="cal__month">${Y}. ${String(M).padStart(2, '0')}</p><div class="cal__grid">${html}</div>`;
+
+    // D-day (한국 날짜 기준)
+    const kstToday = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+    const today = Date.UTC(kstToday.getFullYear(), kstToday.getMonth(), kstToday.getDate());
+    const diff = Math.round((Date.UTC(Y, M - 1, D) - today) / 86400000);
+    document.getElementById('weddingDday').innerHTML =
+      diff > 0 ? `결혼식까지 <b>${diff}일</b> 남았습니다`
+      : diff === 0 ? `<b>오늘</b> 결혼합니다`
+      : `결혼한 지 <b>${-diff}일</b>째입니다`;
+  })();
 
   // ===== 참석 여부 · 방명록 입력 창 =====
   (function forms() {
