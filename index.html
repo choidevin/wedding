@@ -140,20 +140,16 @@
   /* 밝은 배경(바다 사진)으로 바뀌면 버튼만 검정색으로 */
   .intro.is-light .intro__btn {
     color: #111;
-    border-color: rgba(0,0,0,.55);
+    border-color: rgba(0,0,0,.75);
     text-shadow: none;
     --glow: rgba(0,0,0,.22);
-    /* 뒤 사진이 덜 비치도록 반투명 흰 바탕 + 살짝 흐림 → 버튼이 또렷하게 보임 */
-    background: rgba(255,255,255,.82);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-    transition: color 1.2s ease, border-color 1.2s ease, background 1.2s ease;
   }
   .intro.is-light .intro__btn:active { background: rgba(0,0,0,.85); color: #fff; }
 
   /* 글자 위치: 화면 위쪽 (하늘 부분) */
   .intro { align-items: flex-start; }
-  .intro__content { margin-top: 20vh; margin-top: 20svh; }
+  /* 글자 묶음 위치: 화면 위에서 20% 지점에서 날짜 한 줄 높이(22px)만큼 위로 */
+  .intro__content { margin-top: calc(20vh - 22px); margin-top: calc(20svh - 22px); }
   .intro__date {
     font-family: 'Cormorant Garamond', serif;
     font-weight: 300;
