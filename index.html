@@ -137,6 +137,14 @@
     letter-spacing: .12em;
   }
   .intro .intro__btn  { border-color: rgba(255,255,255,.85); }
+  /* 밝은 배경(바다 사진)으로 바뀌면 버튼만 검정색으로 */
+  .intro.is-light .intro__btn {
+    color: #111;
+    border-color: rgba(0,0,0,.75);
+    text-shadow: none;
+    --glow: rgba(0,0,0,.22);
+  }
+  .intro.is-light .intro__btn:active { background: rgba(0,0,0,.85); color: #fff; }
 
   /* 글자 위치: 화면 위쪽 (하늘 부분) */
   .intro { align-items: flex-start; }
