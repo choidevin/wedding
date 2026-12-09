@@ -131,7 +131,11 @@
     color: #fff;
     text-shadow: 0 1px 6px rgba(0,0,0,.35);
   }
-  .intro .intro__date { color: rgba(255,255,255,.92); }
+  .intro .intro__date {
+    color: rgba(255,255,255,.92);
+    font-family: 'Nanum Myeongjo', serif;   /* "그녀를 데리러 갑니다."와 같은 서체 */
+    letter-spacing: .12em;
+  }
   .intro .intro__btn  { border-color: rgba(255,255,255,.85); }
 
   /* 글자 위치: 화면 위쪽 (하늘 부분) */
@@ -262,9 +266,19 @@
   .fade-seq.d1 { animation-delay: .8s; }    /* 날짜 */
   .fade-seq.d2 { animation-delay: 3.04s; }  /* 텍스트 */
   .intro__btn.fade-seq {                    /* 버튼 */
-    /* 배경 전환(5.28초~7.68초)이 끝난 뒤 버튼 등장 */
-    animation: fadeUp 1.92s ease 7.68s forwards, glow 3s ease-in-out 9.6s infinite;
+    /* 마지막 줄 "데리러 갑니다."가 다 나타나면(약 5.4초) 바로 버튼 등장 */
+    animation: fadeUp 1.92s ease 5.4s forwards, glow 3s ease-in-out 7.32s infinite;
   }
+
+  /* 문구 한 줄씩 차례로 나타나기 */
+  .intro__line {
+    display: block;
+    opacity: 0;
+    animation: fadeUp 1.2s ease forwards;
+  }
+  .intro__line:nth-child(1) { animation-delay: 2.4s; }
+  .intro__line:nth-child(2) { animation-delay: 3.3s; }
+  .intro__line:nth-child(3) { animation-delay: 4.2s; }
 
   @keyframes fadeUp {
     from { opacity: 0; transform: translateY(16px); }
@@ -1211,8 +1225,12 @@
     <div class="intro__bg intro__bg--1"></div>
     <div class="intro__bg intro__bg--2"></div>
     <div class="intro__content">
-      <p class="intro__date fade-seq d1">2027. 03. 20<span>1:00</span></p>
-      <h1 class="intro__title fade-seq d2">그녀를 데리러 갑니다.</h1>
+      <p class="intro__date fade-seq d1">2027. 03. 20<span>13:30</span></p>
+      <h1 class="intro__title">
+        <span class="intro__line">세상에 단 하나뿐인,</span>
+        <span class="intro__line">나의 가장 아름다운 신부를</span>
+        <span class="intro__line">데리러 갑니다.</span>
+      </h1>
       <button type="button" class="intro__btn fade-seq d3" id="introBtn" aria-label="청첩장 열기">
         <span class="tap" aria-hidden="true">
           <span class="tap__ripple"></span>
