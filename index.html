@@ -259,26 +259,27 @@
 
   /* 순차 등장 애니메이션: 날짜 → 텍스트 → 버튼
      처음엔 완전히 안 보이다가, 하나가 다 나타난 뒤 다음 것이 나타남 */
+  /* 날짜 → 문구 1·2·3줄 → 버튼: 모두 1.6초 간격, 같은 속도(1.6초)로 차례로 나타남 */
   .fade-seq {
     opacity: 0;
-    animation: fadeUp 1.92s ease forwards;
+    animation: fadeUp 1.6s ease forwards;
   }
   .fade-seq.d1 { animation-delay: .8s; }    /* 날짜 */
   .fade-seq.d2 { animation-delay: 3.04s; }  /* 텍스트 */
   .intro__btn.fade-seq {                    /* 버튼 */
-    /* 마지막 줄 "데리러 갑니다."가 다 나타나면(약 5.4초) 바로 버튼 등장 */
-    animation: fadeUp 1.92s ease 5.4s forwards, glow 3s ease-in-out 7.32s infinite;
+    /* 마지막 줄 다음 순서로 버튼 등장 */
+    animation: fadeUp 1.6s ease 7.2s forwards, glow 3s ease-in-out 8.8s infinite;
   }
 
   /* 문구 한 줄씩 차례로 나타나기 */
   .intro__line {
     display: block;
     opacity: 0;
-    animation: fadeUp 1.2s ease forwards;
+    animation: fadeUp 1.6s ease forwards;
   }
   .intro__line:nth-child(1) { animation-delay: 2.4s; }
-  .intro__line:nth-child(2) { animation-delay: 3.3s; }
-  .intro__line:nth-child(3) { animation-delay: 4.2s; }
+  .intro__line:nth-child(2) { animation-delay: 4.0s; }
+  .intro__line:nth-child(3) { animation-delay: 5.6s; }
 
   @keyframes fadeUp {
     from { opacity: 0; transform: translateY(16px); }
@@ -1690,7 +1691,7 @@
       if (pre.complete && pre.naturalWidth === 0) return;
       const go = () => introEl && introEl.classList.add('is-light');
       if (pre.complete) go(); else pre.onload = go;
-    }, 5280);                                        // 문구가 다 나타난 뒤 배경 전환 시작
+    }, 7200);                                        // 문구가 다 나타난 뒤 배경 전환 시작
   })();
 
   // ===== 4단: 우리의 이야기 =====
