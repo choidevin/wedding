@@ -423,7 +423,18 @@
     border-radius: 10px;
     background: #f6f3ef;
   }
-  .gal__slide .photo img { object-fit: contain; }   /* 사진은 잘리지 않고 칸 안에 전체가 보임 */
+  .gal__slide .photo img {
+    object-fit: contain;                 /* 사진은 잘리지 않고 칸 안에 전체가 보임 */
+    opacity: 0;
+    transition: opacity .4s ease;
+  }
+  .gal__slide .photo img.is-loaded { opacity: 1; }
+  /* 사진을 받는 동안 칸에 은은한 반짝임 */
+  .gal__slide .photo:not(.is-ready) {
+    background: linear-gradient(100deg, #f6f3ef 30%, #fbf9f6 50%, #f6f3ef 70%) 0 0 / 300% 100%;
+    animation: galShimmer 1.4s ease-in-out infinite;
+  }
+  @keyframes galShimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
   .gal__slide .photo .photo__ph { font-size: 13px; background: #ebe6e0; }
 
   /* 사진 위 좌우 버튼 */
@@ -1683,11 +1694,43 @@
     track.innerHTML = GALLERY.map((name, i) => `
       <div class="gal__slide">
         <button type="button" class="photo" aria-label="사진 ${i + 1} 크게 보기">
-          <img src="${IMG_DIR}${name}" alt="" loading="${i < 3 ? 'eager' : 'lazy'}" onerror="imgFallback(this)">
+          <img data-src="${IMG_DIR}${name}" alt="" decoding="async">
         </button>
       </div>`).join('');
 
     const slides = Array.from(track.children);
+    const imgs = slides.map((el) => el.querySelector('img'));
+
+    // ----- 사진 미리 받기 -----
+    // 사진첩이 화면에 가까워지면 1번부터 차례로 미리 받아두고,
+    // 사진을 넘기면 지금 사진과 바로 다음 2장을 가장 먼저 받음
+    const started = new Set();
+    let active = false;                 // 사진첩 근처에 오기 전에는 받지 않음 (인트로 로딩 방해 안 하도록)
+    function load(i) {
+      const img = imgs[i];
+      if (!img || started.has(i)) return Promise.resolve();
+      started.add(i);
+      return new Promise((done) => {
+        img.onload = () => { img.classList.add('is-loaded'); img.parentElement.classList.add('is-ready'); done(); };
+        img.onerror = () => { img.parentElement.classList.add('is-ready'); imgFallback(img); done(); };
+        img.src = img.dataset.src;
+      });
+    }
+    function loadAround(i) { [i, i + 1, i + 2, i - 1].forEach(load); }
+    let queueRunning = false;
+    async function loadAll() {
+      if (queueRunning) return;
+      queueRunning = true;
+      for (let i = 0; i < imgs.length; i++) await load(i);   // 한 장씩 차례로 (회선이 몰리지 않게)
+    }
+    new IntersectionObserver((entries, ob) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        active = true;
+        loadAround(current());
+        loadAll();
+        ob.disconnect();
+      }
+    }, { rootMargin: '1200px 0px' }).observe(track);
 
     // 지금 가운데에 있는 사진 번호
     function current() {
@@ -1701,6 +1744,7 @@
     }
     function update() {
       const i = current();
+      if (active) loadAround(i);
       count.textContent = `${i + 1} / ${slides.length}`;
       prev.disabled = i === 0;
       next.disabled = i === slides.length - 1;
@@ -1765,17 +1809,45 @@
     const story = document.getElementById('story');
     const btn = document.getElementById('storyToggle');
     const label = btn.querySelector('.story__toggle-text');
-    btn.addEventListener('click', () => {
-      const open = story.classList.contains('is-folded');
+    let autoOpened = false;           // 자동 펼침은 한 번만
+
+    function setOpen(open) {
       story.classList.toggle('is-folded', !open);
       btn.setAttribute('aria-expanded', open);
       label.textContent = open ? '접기' : '펼쳐보기';
+    }
+
+    btn.addEventListener('click', () => {
+      const open = story.classList.contains('is-folded');
+      autoOpened = true;              // 직접 누른 뒤에는 자동으로 다시 펼치지 않음
+      setOpen(open);
       if (!open) {
         // 접으면 '우리의 이야기' 제목이 보이는 위치로 돌아옴
         const top = story.getBoundingClientRect().top + window.scrollY - 16;
         if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
       }
     });
+
+    // 맨 아래까지 내려서 더 내릴 게 없으면 자연스럽게 펼치기
+    function checkBottom() {
+      if (autoOpened || !story.classList.contains('is-folded')) return;
+      if (document.body.classList.contains('is-intro')) return;
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8;
+      if (!atBottom) return;
+      autoOpened = true;
+      setOpen(true);
+      // 펼친 내용이 보이도록 '우리의 이야기' 제목을 화면 위쪽으로 천천히 올림
+      setTimeout(() => {
+        const top = story.getBoundingClientRect().top + window.scrollY - 16;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }, 150);
+    }
+    let tick = false;
+    window.addEventListener('scroll', () => {
+      if (tick) return;
+      tick = true;
+      requestAnimationFrame(() => { tick = false; checkBottom(); });
+    }, { passive: true });
   })();
 
   // ===== 우리의 이야기 상단 고정 헤더: 고정 상태 표시 / 다음 영역이 절반 이상 보이면 숨김 =====
@@ -1851,7 +1923,7 @@
     const img = src.querySelector('img');
     // 원본 고화질이 따로 있으면 data-full 사용
     lbStage.innerHTML = img
-      ? `<img src="${img.dataset.full || img.src}" alt="">`
+      ? `<img src="${img.dataset.full || img.getAttribute('src') || img.dataset.src}" alt="">`
       : `<div class="photo__ph">${src.textContent.trim()}</div>`;
     lbCount.textContent = `${lbIndex + 1} / ${photos.length}`;
   }
