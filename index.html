@@ -754,6 +754,22 @@
   .route__btn:active { background: #f0ebe7; }
   .route__btn svg { width: 16px; height: 16px; fill: var(--accent); }
 
+  /* 앱별 색깔 버튼 (이미지 없이 코드로) */
+  .route__btn--naver {
+    background: #03c75a;
+    border-color: #03c75a;
+    color: #fff;
+  }
+  .route__btn--naver svg { fill: #fff; }
+  .route__btn--naver:active { background: #02b351; }
+  .route__btn--kakao {
+    background: #fee500;
+    border-color: #fee500;
+    color: #3a1d1d;
+  }
+  .route__btn--kakao svg { fill: #3a1d1d; }
+  .route__btn--kakao:active { background: #f2d900; }
+
   /* 오시는 길 */
   .way { margin-top: 48px; }
   .way__row {
@@ -890,6 +906,13 @@
   .acc__row + .acc__row { margin-top: 6px; }
   .acc__key { color: #999; font-size: 13px; }
   .acc__val { color: #444; word-break: break-all; }
+  /* 은행명 앞 로고 */
+  .acc__bank { display: flex; align-items: center; gap: 6px; }
+  .acc__logo {
+    width: 22px; height: 22px;
+    object-fit: contain;
+    flex: 0 0 22px;
+  }
   .acc__num { font-weight: 700; letter-spacing: .02em; }
 
   /* =========================================
@@ -1290,11 +1313,11 @@
           <div class="route reveal">
             <p class="route__label">길찾기</p>
             <div class="route__btns">
-              <a class="route__btn" href="https://naver.me/5bVsWS2O" target="_blank" rel="noopener">
+              <a class="route__btn route__btn--naver" href="https://naver.me/5bVsWS2O" target="_blank" rel="noopener">
                 <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
                 네이버 지도
               </a>
-              <a class="route__btn" href="https://place.map.kakao.com/1143897257" target="_blank" rel="noopener">
+              <a class="route__btn route__btn--kakao" href="https://place.map.kakao.com/1143897257" target="_blank" rel="noopener">
                 <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
                 카카오맵
               </a>
@@ -2164,13 +2187,13 @@
     groom: {
       title: '신랑측 마음 전하실 곳',
       list: [
-        { bank: '토스', number: '1000-0049-8350', holder: '최성호' },
+        { bank: '토스', logo: 'bank_1.png', number: '1000-0049-8350', holder: '최성호' },
       ],
     },
     bride: {
       title: '신부측 마음 전하실 곳',
       list: [
-        { bank: '새마을금고', number: '1732-1001-2459-7', holder: '김창수' },
+        { bank: '새마을금고', logo: 'bank_2.png', number: '1732-1001-2459-7', holder: '김창수' },
       ],
     },
   };
@@ -2183,7 +2206,7 @@
     document.getElementById('accTitle').textContent = data.title;
     document.getElementById('accList').innerHTML = data.list.map((a) => `
       <div class="acc">
-        <div class="acc__row"><span class="acc__key">은행명</span><span class="acc__val">${a.bank}</span></div>
+        <div class="acc__row"><span class="acc__key">은행명</span><span class="acc__val acc__bank">${a.logo ? `<img class="acc__logo" src="${IMG_DIR}${a.logo}" alt="" onerror="this.remove()">` : ''}${a.bank}</span></div>
         <div class="acc__row"><span class="acc__key">계좌번호</span>
           <span class="acc__val"><span class="acc__num">${a.number}</span><button type="button" class="copy-btn"
             data-copy="${a.number.replace(/[^0-9]/g, '')}" data-msg="계좌번호가 복사되었습니다" aria-label="계좌번호 복사하기">${COPY_ICON}</button></span>
