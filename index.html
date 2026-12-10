@@ -410,9 +410,9 @@
   .main-photo .photo__ph { aspect-ratio: 3 / 4; height: auto; }
 
   /* =========================================
-     웨딩 사진첩: 가로로 넘기는 슬라이드
+     웨딩 사진첩: 바둑판 사진 + 더보기 + 누르면 크게 보기
      ========================================= */
-  .sec--gallery { padding: 60px 24px; }
+  .sec--gallery { padding: 60px 20px; }
   .gal { width: 100%; }
   .gallery__title {
     text-align: center;
@@ -420,74 +420,57 @@
     font-weight: 700;
     color: #6b5a50;
     letter-spacing: .05em;
-    margin-bottom: 24px;
+    margin-bottom: 8px;
   }
-  .gal__view { position: relative; }
-  /* 사진 줄: 손가락으로 밀거나 버튼으로 한 장씩 이동, 양옆 사진이 살짝 보임 */
-  .gal__track {
-    position: relative;               /* 사진 위치 계산 기준 */
-    display: flex;
-    gap: 10px;
-    margin: 0 -24px;
-    padding: 0 24px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .gal__track::-webkit-scrollbar { display: none; }
-  .gal__slide {
-    flex: 0 0 86%;
-    scroll-snap-align: center;
-  }
-  /* 모든 칸을 같은 크기(가로 4 : 세로 5)로 고정 → 가로·세로 사진이 섞여도 높이가 그대로 */
-  .gal__slide .photo {
-    aspect-ratio: 4 / 5;
-    border-radius: 10px;
-    background: #f6f3ef;
-  }
-  .gal__slide .photo img {
-    object-fit: contain;                 /* 사진은 잘리지 않고 칸 안에 전체가 보임 */
-    opacity: 0;
-    transition: opacity .4s ease;
-  }
-  .gal__slide .photo img.is-loaded { opacity: 1; }
-  /* 사진을 받는 동안 칸에 은은한 반짝임 */
-  .gal__slide .photo:not(.is-ready) {
-    background: linear-gradient(100deg, #f6f3ef 30%, #fbf9f6 50%, #f6f3ef 70%) 0 0 / 300% 100%;
-    animation: galShimmer 1.4s ease-in-out infinite;
-  }
-  @keyframes galShimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
-  .gal__slide .photo .photo__ph { font-size: 13px; background: #ebe6e0; }
-
-  /* 사진 위 좌우 버튼 */
-  .gal__arrow {
-    position: absolute;
-    top: 50%;
-    z-index: 2;
-    width: 44px; height: 44px;
-    margin-top: -22px;
-    border: 0;
-    border-radius: 50%;
-    background: rgba(255,255,255,.88);
-    box-shadow: 0 2px 8px rgba(0,0,0,.18);
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
-    transition: opacity .2s;
-  }
-  .gal__arrow svg { width: 22px; height: 22px; fill: none; stroke: #6b5a50; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-  .gal__arrow--prev { left: 2px; }
-  .gal__arrow--next { right: 2px; }
-  .gal__arrow:disabled { opacity: 0; pointer-events: none; }
-  .gal__count {
-    margin-top: 14px;
+  .gallery__sub {
     text-align: center;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 17px;
-    letter-spacing: .12em;
-    color: #8a7a70;
+    font-size: 13px;
+    color: #999;
+    margin-bottom: 22px;
   }
+  /* 3칸 바둑판: 모든 칸이 같은 정사각형 → 가로·세로 사진이 섞여도 줄이 반듯함 */
+  .gal__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .gal__grid .gal__item {
+    aspect-ratio: 1 / 1;
+    border-radius: 4px;
+    background: #ece7e1;
+    transition: transform .15s ease;
+  }
+  .gal__grid .gal__item img { object-fit: cover; }                 /* 칸은 꽉 채우고, 크게 볼 때는 전체가 보임 */
+  .gal__item .photo__ph { font-size: 10px; color: #a99c92; padding: 4px; word-break: break-all; text-align: center; }
+  .gal__grid .gal__item:active { transform: scale(.96); }          /* 누르는 느낌 */
+  /* 처음엔 9장만, 나머지는 더보기 */
+  .gal__grid:not(.is-open) .gal__item.is-more { display: none; }
+  /* 화면에 들어오거나 펼쳐질 때 하나씩 살짝 떠오르며 나타남 */
+  .gal__item.pop { animation: galPop .5s ease both; }
+  @keyframes galPop {
+    from { opacity: 0; transform: translateY(10px) scale(.98); }
+    to   { opacity: 1; transform: none; }
+  }
+  .gal__more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    max-width: 240px;
+    height: 46px;
+    margin: 18px auto 0;
+    border: 1px solid #d8cfc8;
+    border-radius: 999px;
+    background: #fff;
+    color: #6b5a50;
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .gal__more svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s; }
+  .gal__more.is-open svg { transform: rotate(180deg); }
 
   .photo {
     display: block;
@@ -1454,16 +1437,16 @@
         </div>
       </section>
 
-      <!-- ⑨ 웨딩 사진첩: 가로 슬라이드 (사진 목록은 script의 GALLERY 에서 수정) -->
+      <!-- ⑨ 웨딩 사진첩: 바둑판 + 더보기 (사진 목록은 script의 GALLERY 에서 수정) -->
       <section class="sec sec--gallery" id="sec3">
         <div class="gal">
           <h2 class="gallery__title reveal">웨딩 사진첩</h2>
-          <div class="gal__view reveal">
-            <button type="button" class="gal__arrow gal__arrow--prev" id="galPrev" aria-label="이전 사진"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-            <div class="gal__track" id="galTrack" data-lb-group></div>
-            <button type="button" class="gal__arrow gal__arrow--next" id="galNext" aria-label="다음 사진"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-          </div>
-          <p class="gal__count reveal" id="galCount"></p>
+          <p class="gallery__sub reveal">사진을 누르면 크게 볼 수 있어요</p>
+          <div class="gal__grid" id="galGrid" data-lb-group></div>
+          <button type="button" class="gal__more" id="galMore" aria-expanded="false">
+            <span id="galMoreText"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
         </div>
       </section>
       <!-- ⑩ 우리의 이야기 (타임라인)
@@ -1737,82 +1720,51 @@
     'WTH_5124.webp',
   ];
 
-  (function gallerySlider() {
-    const track = document.getElementById('galTrack');
-    const prev  = document.getElementById('galPrev');
-    const next  = document.getElementById('galNext');
-    const count = document.getElementById('galCount');
+  (function galleryGrid() {
+    const FIRST = 9;                                    // 처음에 보여줄 사진 수
+    const grid = document.getElementById('galGrid');
+    const more = document.getElementById('galMore');
+    const moreText = document.getElementById('galMoreText');
 
-    track.innerHTML = GALLERY.map((name, i) => `
-      <div class="gal__slide">
-        <button type="button" class="photo" aria-label="사진 ${i + 1} 크게 보기">
-          <img data-src="${IMG_DIR}${name}" alt="" decoding="async">
-        </button>
-      </div>`).join('');
+    grid.innerHTML = GALLERY.map((name, i) => `
+      <button type="button" class="photo gal__item${i >= FIRST ? ' is-more' : ''}" aria-label="사진 ${i + 1} 크게 보기">
+        <img src="${IMG_DIR}${name}" alt="" loading="lazy" decoding="async" onerror="imgFallback(this)">
+      </button>`).join('');
 
-    const slides = Array.from(track.children);
-    const imgs = slides.map((el) => el.querySelector('img'));
-
-    // ----- 사진 미리 받기 -----
-    // 사진첩이 화면에 가까워지면 1번부터 차례로 미리 받아두고,
-    // 사진을 넘기면 지금 사진과 바로 다음 2장을 가장 먼저 받음
-    const started = new Set();
-    let active = false;                 // 사진첩 근처에 오기 전에는 받지 않음 (인트로 로딩 방해 안 하도록)
-    function load(i) {
-      const img = imgs[i];
-      if (!img || started.has(i)) return Promise.resolve();
-      started.add(i);
-      return new Promise((done) => {
-        img.onload = () => { img.classList.add('is-loaded'); img.parentElement.classList.add('is-ready'); done(); };
-        img.onerror = () => { img.parentElement.classList.add('is-ready'); imgFallback(img); done(); };
-        img.src = img.dataset.src;
-      });
+    const items = Array.from(grid.children);
+    const rest = items.length - FIRST;
+    function setLabel(open) {
+      moreText.textContent = open ? '사진 접기' : `사진 더보기 (${rest}장)`;
     }
-    function loadAround(i) { [i, i + 1, i + 2, i - 1].forEach(load); }
-    let queueRunning = false;
-    async function loadAll() {
-      if (queueRunning) return;
-      queueRunning = true;
-      for (let i = 0; i < imgs.length; i++) await load(i);   // 한 장씩 차례로 (회선이 몰리지 않게)
+    if (rest <= 0) more.hidden = true; else setLabel(false);
+
+    // 하나씩 살짝 떠오르며 나타나기
+    function pop(list) {
+      list.forEach((el, k) => {
+        el.classList.remove('pop');
+        void el.offsetWidth;
+        el.style.animationDelay = (k * 0.04) + 's';
+        el.classList.add('pop');
+      });
     }
     new IntersectionObserver((entries, ob) => {
-      if (entries.some((e) => e.isIntersecting)) {
-        active = true;
-        loadAround(current());
-        loadAll();
-        ob.disconnect();
+      if (entries.some((e) => e.isIntersecting)) { pop(items.slice(0, FIRST)); ob.disconnect(); }
+    }, { threshold: 0.15 }).observe(grid);
+
+    more.addEventListener('click', () => {
+      const open = !grid.classList.contains('is-open');
+      grid.classList.toggle('is-open', open);
+      more.classList.toggle('is-open', open);
+      more.setAttribute('aria-expanded', open);
+      setLabel(open);
+      if (open) {
+        pop(items.slice(FIRST));
+      } else {
+        // 접으면 사진첩 제목이 보이는 위치로
+        const top = document.getElementById('sec3').getBoundingClientRect().top + window.scrollY;
+        if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
       }
-    }, { rootMargin: '1200px 0px' }).observe(track);
-
-    // 지금 가운데에 있는 사진 번호
-    function current() {
-      const mid = track.scrollLeft + track.clientWidth / 2;
-      let best = 0, dist = Infinity;
-      slides.forEach((el, i) => {
-        const d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - mid);
-        if (d < dist) { dist = d; best = i; }
-      });
-      return best;
-    }
-    function update() {
-      const i = current();
-      if (active) loadAround(i);
-      count.textContent = `${i + 1} / ${slides.length}`;
-      prev.disabled = i === 0;
-      next.disabled = i === slides.length - 1;
-    }
-    function go(i) {
-      i = Math.max(0, Math.min(slides.length - 1, i));
-      const el = slides[i];
-      track.scrollTo({ left: el.offsetLeft - (track.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
-    }
-
-    prev.addEventListener('click', () => go(current() - 1));
-    next.addEventListener('click', () => go(current() + 1));
-    let t;
-    track.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(update, 60); }, { passive: true });
-    window.addEventListener('resize', update);
-    update();
+    });
   })();
 
   (function renderStory() {
